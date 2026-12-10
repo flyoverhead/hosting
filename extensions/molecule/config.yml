@@ -1,0 +1,34 @@
+---
+
+ansible:
+  executor:
+    args:
+      ansible_playbook:
+        - --inventory=${MOLECULE_SCENARIO_DIRECTORY}/../inventory/
+        - --limit=${MOLECULE_SCENARIO_NAME}
+  env:
+    ANSIBLE_FORCE_COLOR: 'true'
+    # The roles read $HOME/.ssh/<key>.pub; a scenario-local HOME keeps runs out of the real ~/.ssh.
+    HOME: ${MOLECULE_EPHEMERAL_DIRECTORY}/home
+    # molecule interpolates ${HOME} from its own environment: these stay on the real home.
+    ANSIBLE_HOME: ${HOME}/.ansible
+    DOCKER_CONFIG: ${HOME}/.docker
+    ANSIBLE_COLLECTIONS_PATH: ${MOLECULE_EPHEMERAL_DIRECTORY}/collections:${MOLECULE_PROJECT_DIRECTORY}/.ansible/collections:${HOME}/.ansible/collections  # yamllint disable-line rule:line-length
+  cfg:
+    defaults:
+      callbacks_enabled: profile_tasks
+      interpreter_python: auto_silent
+  playbooks:
+    create: ../utils/playbooks/create.yml
+    destroy: ../utils/playbooks/destroy.yml
+    converge: converge.yml
+    verify: verify.yml
+
+scenario:
+  test_sequence:
+    - destroy
+    - create
+    - converge
+    - idempotence
+    - verify
+    - destroy

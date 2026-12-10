@@ -1,0 +1,48 @@
+---
+
+- name: verify
+  hosts: inferno
+  gather_facts: false
+
+  tasks:
+
+    - name: verify | read the fake API state
+      ansible.builtin.uri:
+        url: '{{ molecule_fakeapi_url }}/_fake/state'
+        return_content: true
+      register: verify_fake
+
+    - name: verify | set facts
+      ansible.builtin.set_fact:
+        verify_api: '{{ verify_fake.json.state.inferno }}'
+        verify_log: '{{ verify_fake.json.log | selectattr("provider", "equalto", "inferno") }}'
+        verify_pubkey: '{{ lookup("file", lookup("env", "HOME") + "/.ssh/" + molecule_ssh_key + ".pub") }}'
+
+    - name: verify | set the request facts
+      ansible.builtin.set_fact:
+        verify_adds: '{{ verify_log | selectattr("query.action", "equalto", "sshkey.add") }}'
+        verify_new_keys: '{{ verify_api.ssh_keys | selectattr("name", "equalto", molecule_ssh_key) }}'
+
+    - name: verify | every request was accepted
+      ansible.builtin.assert:
+        that:
+          - verify_log | length > 0
+          - verify_log | selectattr('status', 'ge', 400) | length == 0
+        quiet: true
+
+    - name: verify | the ssh key was added once, with the X-Key header and the public key
+      ansible.builtin.assert:
+        that:
+          - verify_adds | length == 1
+          - verify_adds[0].x_key == inferno_account.key
+          - verify_adds[0].body.cid == inferno_account.cid
+          - verify_new_keys | length == 1
+          - verify_new_keys[0].sshkey == verify_pubkey
+          - verify_api.ssh_keys | length == 2
+        quiet: true
+
+    - name: verify | no reinstall was requested
+      ansible.builtin.assert:
+        that:
+          - verify_api.reinstalls == []
+        quiet: true

@@ -2,6 +2,27 @@
 
 All notable changes to `flyoverhead.hosting`.
 
+## 2026-12-10
+
+### Added
+
+- Molecule scenarios for every role (`extensions/molecule/`), run in GitHub
+  Actions on the `ubuntu-24.04` runner: `timeweb` and `vdsina` (create a
+  server, then a second run changes nothing), `timeweb-absent` and
+  `vdsina-absent` (delete only the server at `ansible_host`), `inferno` (add
+  the SSH key) and `inferno-reinstall`. The roles talk to a fake provider API
+  in a local container, never to a real provider: it keeps state, rejects
+  requests without the test credentials, and verify asserts on what it
+  received. Pull requests run only the scenarios whose files or role changed;
+  push to `main`, a weekly schedule and manual dispatch run them all.
+- Taskfile `molecule` task.
+
+### Changed
+
+- `extensions/` and `.github/` are excluded from the built collection.
+- README: the Testing section describes the scenarios, the fake API and its
+  limits, and how to run them locally.
+
 ## 1.0.4
 
 ### Fixed

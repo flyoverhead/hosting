@@ -1,0 +1,13 @@
+---
+
+- name: converge
+  hosts: inferno
+  gather_facts: false
+
+  tasks:
+
+    - name: inferno vps
+      ansible.builtin.include_role:
+        name: flyoverhead.hosting.inferno
+        apply:
+          delegate_to: localhost

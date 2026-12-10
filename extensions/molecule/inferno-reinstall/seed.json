@@ -1,0 +1,31 @@
+{
+  "inferno": {
+    "cid": "4242",
+    "key": "molecule-inferno-key",
+    "orders": {
+      "7001": {
+        "ip": "203.0.113.97"
+      },
+      "7002": {
+        "ip": "203.0.113.31"
+      }
+    },
+    "ssh_keys": [
+      {
+        "id": "301",
+        "name": "someone-else",
+        "sshkey": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOtherKey other"
+      },
+      {
+        "id": "302",
+        "name": "molecule",
+        "sshkey": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAISeededKey molecule"
+      }
+    ],
+    "templates": [
+      "debian11-x64",
+      "debian12-x64",
+      "debian12-x64-minimal"
+    ]
+  }
+}

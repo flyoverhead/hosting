@@ -1,0 +1,78 @@
+{
+  "vdsina": {
+    "datacenters": [
+      {
+        "country": "ru",
+        "id": 4
+      },
+      {
+        "country": "nl",
+        "id": 3
+      }
+    ],
+    "groups": [
+      {
+        "id": 7,
+        "name": "Hi-CPU servers"
+      },
+      {
+        "id": 2,
+        "name": "Standard servers"
+      }
+    ],
+    "next_ips": [
+      "203.0.113.20"
+    ],
+    "plans": {
+      "2": [
+        {
+          "data": {
+            "cpu": {
+              "value": 2
+            }
+          },
+          "id": 13,
+          "name": "Standard 2 CPU"
+        },
+        {
+          "data": {
+            "cpu": {
+              "value": 1
+            }
+          },
+          "id": 11,
+          "name": "Standard 1 CPU"
+        }
+      ],
+      "7": [
+        {
+          "data": {
+            "cpu": {
+              "value": 1
+            }
+          },
+          "id": 71,
+          "name": "Hi-CPU 1 CPU"
+        }
+      ]
+    },
+    "servers": [
+      {
+        "id": 501,
+        "ip": "203.0.113.99",
+        "name": "unrelated"
+      }
+    ],
+    "templates": [
+      {
+        "id": 21,
+        "name": "Debian 11"
+      },
+      {
+        "id": 23,
+        "name": "Debian 12"
+      }
+    ],
+    "token": "molecule-vdsina-token"
+  }
+}

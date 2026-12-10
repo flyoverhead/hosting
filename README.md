@@ -81,11 +81,42 @@ call out to an HTTPS API, and does not need to.
 
 ## 🧪 Testing
 
-This collection has no test harness. `flyoverhead.server` and
-`flyoverhead.docker` ship a Vagrantfile because their roles configure a
-throwaway VM; these roles create and destroy real, billed servers at a
-hosting provider, so there is nothing to stand up locally. Changes are
-verified with `ansible-lint` and review only.
+Every role has molecule scenarios under `extensions/molecule/`, run in CI on the
+GitHub-hosted `ubuntu-24.04` runner. No real provider is ever called: the roles talk
+to a fake provider API (`extensions/molecule/utils/fakeapi/`, Python standard
+library only) in a local container. It serves the Timeweb Cloud, VDSina and
+inferno.name endpoints the roles call, keeps state, and rejects requests without
+the scenario's made-up credentials.
+
+| Scenario | Checks |
+|---|---|
+| `timeweb`, `vdsina` | The SSH key is uploaded; a server is created with the matching preset or plan, OS or template, and location or datacenter; a second run finds it by `ansible_host` and changes nothing |
+| `timeweb-absent`, `vdsina-absent` | Only the server at `ansible_host` is deleted; another server is left alone |
+| `inferno` | The SSH key is added with the `X-Key` header; a second run changes nothing |
+| `inferno-reinstall` | The matching order is reinstalled with the right template and key, and the handler waits until it is back online. No idempotence step: a reinstall acts on every run by design |
+
+Each scenario seeds the fake API with what already exists, including options the
+role must not pick. Verify then reads the fake's state and request log back: the IDs
+the role chose, the uploaded key, the deleted server, the auth headers.
+
+CI runs the scenarios whose role or files changed in a pull request; push to
+`main`, a weekly schedule and manual dispatch run them all.
+
+Run them locally with Docker and the pinned tools:
+
+```sh
+pip install -r extensions/molecule/requirements.txt
+ansible-galaxy collection install -r extensions/molecule/requirements.yml
+molecule test --all            # or: molecule test -s vdsina
+```
+
+molecule points `HOME` at the scenario's temporary directory, so a local run
+generates its own SSH key there and never touches `~/.ssh`.
+
+**Limits:** the fake encodes the response shapes the roles read, written from the
+role code and not checked against the live APIs. inferno has no public API docs,
+so its string order and key IDs are inferred from how the role uses them. The
+tests can't catch a provider changing its API.
 
 ## 🔐 Credentials
 

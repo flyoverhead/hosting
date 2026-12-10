@@ -1,0 +1,13 @@
+---
+
+- name: converge
+  hosts: vdsina-absent
+  gather_facts: false
+
+  tasks:
+
+    - name: vdsina vps
+      ansible.builtin.include_role:
+        name: flyoverhead.hosting.vdsina
+        apply:
+          delegate_to: localhost

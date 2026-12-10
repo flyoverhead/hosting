@@ -1,0 +1,42 @@
+---
+
+- name: verify
+  hosts: inferno-reinstall
+  gather_facts: false
+
+  tasks:
+
+    - name: verify | read the fake API state
+      ansible.builtin.uri:
+        url: '{{ molecule_fakeapi_url }}/_fake/state'
+        return_content: true
+      register: verify_fake
+
+    - name: verify | set facts
+      ansible.builtin.set_fact:
+        verify_api: '{{ verify_fake.json.state.inferno }}'
+        verify_actions: '{{ verify_fake.json.log | selectattr("provider", "equalto", "inferno") | map(attribute="query.action") | list }}'
+
+    - name: verify | every request was accepted
+      ansible.builtin.assert:
+        that:
+          - verify_fake.json.log | selectattr('status', 'ge', 400) | length == 0
+        quiet: true
+
+    - name: verify | one reinstall of the matching order, template and existing key
+      ansible.builtin.assert:
+        that:
+          - verify_api.reinstalls | length == 1
+          - verify_api.reinstalls[0].orderid == '7002'
+          - verify_api.reinstalls[0].ostlp == 'debian12-x64'
+          - verify_api.reinstalls[0].sshkey_ids == '302'
+          - verify_api.reinstalls[0].run == '1'
+          - "'sshkey.add' not in verify_actions"
+        quiet: true
+
+    # The fake reports the server offline on the first poll after a reinstall.
+    - name: verify | the handler polled getinfo until the server was back online
+      ansible.builtin.assert:
+        that:
+          - verify_actions[verify_actions.index('reinstall') + 1:] | select('equalto', 'getinfo') | length >= 2
+        quiet: true

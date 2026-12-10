@@ -1,0 +1,17 @@
+{
+  "timeweb": {
+    "servers": [
+      {
+        "id": 601,
+        "ip": "203.0.113.11",
+        "name": "molecule-timeweb"
+      },
+      {
+        "id": 602,
+        "ip": "203.0.113.98",
+        "name": "molecule-timeweb"
+      }
+    ],
+    "token": "molecule-timeweb-token"
+  }
+}
