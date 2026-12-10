@@ -1,0 +1,53 @@
+{
+  "timeweb": {
+    "next_ips": [
+      "203.0.113.10"
+    ],
+    "os": [
+      {
+        "id": 61,
+        "name": "debian",
+        "version": "12"
+      },
+      {
+        "id": 79,
+        "name": "debian",
+        "version": "13"
+      }
+    ],
+    "presets": [
+      {
+        "cpu": 1,
+        "id": 2441,
+        "location": "ru-1",
+        "price": 450
+      },
+      {
+        "cpu": 1,
+        "id": 2443,
+        "location": "ru-1",
+        "price": 250
+      },
+      {
+        "cpu": 1,
+        "id": 2455,
+        "location": "nl-1",
+        "price": 150
+      },
+      {
+        "cpu": 2,
+        "id": 2447,
+        "location": "ru-1",
+        "price": 100
+      }
+    ],
+    "servers": [
+      {
+        "id": 501,
+        "ip": "203.0.113.99",
+        "name": "unrelated"
+      }
+    ],
+    "token": "molecule-timeweb-token"
+  }
+}

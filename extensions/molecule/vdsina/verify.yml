@@ -1,0 +1,54 @@
+---
+
+- name: verify
+  hosts: vdsina
+  gather_facts: false
+
+  tasks:
+
+    - name: verify | read the fake API state
+      ansible.builtin.uri:
+        url: '{{ molecule_fakeapi_url }}/_fake/state'
+        return_content: true
+      register: verify_fake
+
+    - name: verify | set facts
+      ansible.builtin.set_fact:
+        verify_api: '{{ verify_fake.json.state.vdsina }}'
+        verify_log: '{{ verify_fake.json.log | selectattr("provider", "equalto", "vdsina") }}'
+        verify_pubkey: '{{ lookup("file", lookup("env", "HOME") + "/.ssh/" + molecule_ssh_key + ".pub") }}'
+        verify_created: '{{ verify_fake.json.state.vdsina.servers | rejectattr("id", "equalto", 501) }}'
+
+    - name: verify | set the plan lookups
+      ansible.builtin.set_fact:
+        verify_plan_reads: '{{ verify_log | map(attribute="path") | select("search", "/server-plan/") | list }}'
+
+    - name: verify | every request carried the token
+      ansible.builtin.assert:
+        that:
+          - verify_log | length > 0
+          - verify_log | rejectattr('authorization', 'equalto', 'molecule-vdsina-token') | length == 0
+          - verify_log | selectattr('status', 'ge', 400) | length == 0
+        quiet: true
+
+    - name: verify | the ssh key was uploaded once with the public key
+      ansible.builtin.assert:
+        that:
+          - verify_api.ssh_keys | length == 1
+          - verify_api.ssh_keys[0].name == molecule_ssh_key
+          - verify_api.ssh_keys[0].data == verify_pubkey
+        quiet: true
+
+    - name: verify | one server was created with the matching datacenter, plan and template
+      ansible.builtin.assert:
+        that:
+          - verify_created | length == 1
+          - verify_created[0].name == vdsina_server.name
+          - verify_created[0].datacenter | int == 3
+          - verify_created[0]['server-plan'] | int == 11
+          - verify_created[0].template | int == 23
+          - verify_created[0]['ssh-key'] | int == verify_api.ssh_keys[0].id
+          - not verify_created[0].backup_schedule
+          - verify_api.deleted == []
+          - verify_plan_reads == ['/vdsina/v1/server-plan/2']
+        quiet: true

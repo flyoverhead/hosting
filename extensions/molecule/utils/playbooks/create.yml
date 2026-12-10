@@ -1,0 +1,64 @@
+---
+
+- name: create
+  hosts: all
+  gather_facts: false
+  vars:
+    molecule_home: '{{ lookup("env", "HOME") }}'
+    molecule_collection: '{{ lookup("env", "MOLECULE_EPHEMERAL_DIRECTORY") }}/collections/ansible_collections/flyoverhead/hosting'
+
+  tasks:
+
+    - name: create | collection namespace directory
+      ansible.builtin.file:
+        path: '{{ molecule_collection | dirname }}'
+        state: directory
+        mode: '0755'
+
+    # First in ANSIBLE_COLLECTIONS_PATH, so converge runs the working tree, not an installed copy.
+    - name: create | link the collection under test
+      ansible.builtin.file:
+        src: '{{ lookup("env", "MOLECULE_PROJECT_DIRECTORY") }}'
+        dest: '{{ molecule_collection }}'
+        state: link
+
+    - name: create | ssh directory
+      ansible.builtin.file:
+        path: '{{ molecule_home }}/.ssh'
+        state: directory
+        mode: '0700'
+
+    - name: create | ssh key
+      ansible.builtin.command:
+        cmd: ssh-keygen -q -t ed25519 -N '' -C molecule -f {{ molecule_home }}/.ssh/{{ molecule_ssh_key }}
+        creates: '{{ molecule_home }}/.ssh/{{ molecule_ssh_key }}'
+
+    - name: create | fake API image
+      community.docker.docker_image_build:
+        name: molecule-hosting-fakeapi
+        tag: local
+        path: '{{ playbook_dir }}/../fakeapi'
+        rebuild: always
+
+    - name: create | fake API container
+      community.docker.docker_container:
+        name: molecule-hosting-fakeapi
+        image: molecule-hosting-fakeapi:local
+        published_ports:
+          - 127.0.0.1:{{ molecule_fakeapi_port }}:8080
+        state: started
+
+    - name: create | wait for the fake API
+      ansible.builtin.uri:
+        url: '{{ molecule_fakeapi_url }}/_fake/health'
+      register: molecule_fakeapi_health
+      until: molecule_fakeapi_health.status == 200
+      retries: 30
+      delay: 1
+
+    - name: create | seed the fake API
+      ansible.builtin.uri:
+        url: '{{ molecule_fakeapi_url }}/_fake/seed'
+        method: POST
+        body: '{{ lookup("file", lookup("env", "MOLECULE_SCENARIO_DIRECTORY") + "/seed.json") }}'
+        body_format: json

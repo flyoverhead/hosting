@@ -1,0 +1,11 @@
+---
+
+scenario:
+  name: inferno-reinstall
+  # A reinstall acts on every run by design, so there is no idempotence step.
+  test_sequence:
+    - destroy
+    - create
+    - converge
+    - verify
+    - destroy

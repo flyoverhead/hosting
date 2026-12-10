@@ -10,6 +10,12 @@ tasks:
     cmds:
       - ansible-lint roles/
 
+  molecule:
+    desc: Run every molecule scenario against the fake provider API (needs Docker)
+    cmds:
+      - ansible-galaxy collection install -r extensions/molecule/requirements.yml
+      - molecule test --all
+
   build:
     cmds:
       - ansible-galaxy collection build --force

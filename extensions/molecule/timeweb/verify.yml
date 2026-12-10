@@ -1,0 +1,47 @@
+---
+
+- name: verify
+  hosts: timeweb
+  gather_facts: false
+
+  tasks:
+
+    - name: verify | read the fake API state
+      ansible.builtin.uri:
+        url: '{{ molecule_fakeapi_url }}/_fake/state'
+        return_content: true
+      register: verify_fake
+
+    - name: verify | set facts
+      ansible.builtin.set_fact:
+        verify_api: '{{ verify_fake.json.state.timeweb }}'
+        verify_log: '{{ verify_fake.json.log | selectattr("provider", "equalto", "timeweb") }}'
+        verify_pubkey: '{{ lookup("file", lookup("env", "HOME") + "/.ssh/" + molecule_ssh_key + ".pub") }}'
+        verify_created: '{{ verify_fake.json.state.timeweb.servers | rejectattr("id", "equalto", 501) }}'
+
+    - name: verify | every request carried the token
+      ansible.builtin.assert:
+        that:
+          - verify_log | length > 0
+          - verify_log | rejectattr('authorization', 'equalto', 'Bearer molecule-timeweb-token') | length == 0
+          - verify_log | selectattr('status', 'ge', 400) | length == 0
+        quiet: true
+
+    - name: verify | the ssh key was uploaded once with the public key
+      ansible.builtin.assert:
+        that:
+          - verify_api.ssh_keys | length == 1
+          - verify_api.ssh_keys[0].name == molecule_ssh_key
+          - verify_api.ssh_keys[0].body == verify_pubkey
+        quiet: true
+
+    - name: verify | one server was created with the cheapest matching preset
+      ansible.builtin.assert:
+        that:
+          - verify_created | length == 1
+          - verify_created[0].name == timeweb_server.name
+          - verify_created[0].preset_id == 2443
+          - verify_created[0].os_id == 79
+          - verify_created[0].ssh_keys_ids == [verify_api.ssh_keys[0].id]
+          - verify_api.deleted == []
+        quiet: true

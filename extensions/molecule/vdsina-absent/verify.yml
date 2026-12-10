@@ -1,0 +1,36 @@
+---
+
+- name: verify
+  hosts: vdsina-absent
+  gather_facts: false
+
+  tasks:
+
+    - name: verify | read the fake API state
+      ansible.builtin.uri:
+        url: '{{ molecule_fakeapi_url }}/_fake/state'
+        return_content: true
+      register: verify_fake
+
+    - name: verify | set facts
+      ansible.builtin.set_fact:
+        verify_api: '{{ verify_fake.json.state.vdsina }}'
+        verify_log: '{{ verify_fake.json.log | selectattr("provider", "equalto", "vdsina") }}'
+
+    - name: verify | every request carried the token
+      ansible.builtin.assert:
+        that:
+          - verify_log | length > 0
+          - verify_log | rejectattr('authorization', 'equalto', 'molecule-vdsina-token') | length == 0
+          - verify_log | selectattr('status', 'ge', 400) | length == 0
+        quiet: true
+
+    - name: verify | only the server at ansible_host was deleted
+      ansible.builtin.assert:
+        that:
+          - verify_api.deleted == [601]
+          - verify_api.servers | map(attribute='id') | list == [602]
+          - verify_api.servers[0].backup_schedule
+          - verify_log | selectattr('method', 'equalto', 'DELETE') | map(attribute='path') | list == ['/vdsina/v1/server/601']
+          - verify_log | selectattr('method', 'equalto', 'POST') | length == 0
+        quiet: true

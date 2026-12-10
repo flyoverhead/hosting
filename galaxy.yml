@@ -29,6 +29,7 @@ build_ignore:
   - .ansible
   - .ansible-lint
   - .claude
+  - .github
   - .pre-commit-config.yaml
   - .tflint.hcl
   - .vagrant
@@ -38,3 +39,4 @@ build_ignore:
   - CLAUDE.md
   - Taskfile.yml
   - docs
+  - extensions

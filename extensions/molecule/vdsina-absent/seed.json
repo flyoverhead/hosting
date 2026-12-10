@@ -1,0 +1,19 @@
+{
+  "vdsina": {
+    "servers": [
+      {
+        "backup_schedule": true,
+        "id": 601,
+        "ip": "203.0.113.21",
+        "name": "molecule-vdsina"
+      },
+      {
+        "backup_schedule": true,
+        "id": 602,
+        "ip": "203.0.113.98",
+        "name": "molecule-vdsina"
+      }
+    ],
+    "token": "molecule-vdsina-token"
+  }
+}

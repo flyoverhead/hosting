@@ -1,0 +1,13 @@
+---
+
+- name: destroy
+  hosts: all
+  gather_facts: false
+
+  tasks:
+
+    - name: destroy | fake API container
+      community.docker.docker_container:
+        name: molecule-hosting-fakeapi
+        state: absent
+        force_kill: true
