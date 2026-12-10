@@ -1,6 +1,6 @@
 # `flyoverhead.hosting`
 
-[![Version](https://img.shields.io/badge/version-1.0.1-blue)](galaxy.yml)
+[![Version](https://img.shields.io/badge/version-1.0.5-blue)](galaxy.yml)
 [![ansible-core](https://img.shields.io/badge/ansible--core-%E2%89%A52.16-black?logo=ansible&logoColor=white)](https://docs.ansible.com/ansible-core/devel/index.html)
 [![License](https://img.shields.io/badge/license-GPL--3.0--only-green)](https://www.gnu.org/licenses/gpl-3.0)
 [![Providers](https://img.shields.io/badge/providers-3-orange)](#-providers)
