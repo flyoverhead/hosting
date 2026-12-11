@@ -2,7 +2,7 @@
 
 All notable changes to `flyoverhead.hosting`.
 
-## 2026-12-10
+## 1.0.5 - 2026-12-10
 
 ### Added
 
